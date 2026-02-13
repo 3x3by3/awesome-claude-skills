@@ -44,6 +44,11 @@ def validate_skill(skill_path):
             return False, f"Name '{name}' should be hyphen-case (lowercase letters, digits, and hyphens only)"
         if name.startswith('-') or name.endswith('-') or '--' in name:
             return False, f"Name '{name}' cannot start/end with hyphen or contain consecutive hyphens"
+        if len(name) > 40:
+            return False, f"Name '{name}' exceeds 40 character limit ({len(name)} characters)"
+        # Check that directory name matches frontmatter name
+        if skill_path.name != name:
+            return False, f"Directory name '{skill_path.name}' does not match frontmatter name '{name}'"
 
     # Extract and validate description
     desc_match = re.search(r'description:\s*(.+)', frontmatter)

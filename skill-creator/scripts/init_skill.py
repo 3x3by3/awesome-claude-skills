@@ -11,8 +11,41 @@ Examples:
     init_skill.py custom-skill --path /custom/location
 """
 
+import re
 import sys
 from pathlib import Path
+
+
+def validate_skill_name(skill_name):
+    """
+    Validate skill name meets documented requirements.
+
+    Requirements:
+        - Hyphen-case identifier (e.g., 'data-analyzer')
+        - Lowercase letters, digits, and hyphens only
+        - Max 40 characters
+        - Cannot start or end with a hyphen
+        - Cannot contain consecutive hyphens
+
+    Returns:
+        (bool, str): (is_valid, error_message)
+    """
+    if not skill_name:
+        return False, "Skill name cannot be empty"
+
+    if len(skill_name) > 40:
+        return False, f"Skill name '{skill_name}' exceeds 40 character limit ({len(skill_name)} characters)"
+
+    if not re.match(r'^[a-z0-9-]+$', skill_name):
+        return False, f"Skill name '{skill_name}' must contain only lowercase letters, digits, and hyphens"
+
+    if skill_name.startswith('-') or skill_name.endswith('-'):
+        return False, f"Skill name '{skill_name}' cannot start or end with a hyphen"
+
+    if '--' in skill_name:
+        return False, f"Skill name '{skill_name}' cannot contain consecutive hyphens"
+
+    return True, ""
 
 
 SKILL_TEMPLATE = """---
@@ -202,6 +235,12 @@ def init_skill(skill_name, path):
     Returns:
         Path to created skill directory, or None if error
     """
+    # Validate skill name
+    valid, error = validate_skill_name(skill_name)
+    if not valid:
+        print(f"❌ Error: {error}")
+        return None
+
     # Determine skill directory path
     skill_dir = Path(path).resolve() / skill_name
 
